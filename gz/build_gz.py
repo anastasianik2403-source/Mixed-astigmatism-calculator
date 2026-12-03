@@ -19,9 +19,22 @@ MIN_FONT = 11.0
 def rgb(h): return RGBColor.from_string(h)
 
 
+FIXES = [("Влгоград", "Волгоград"), ("Звершение", "Завершение"), ("резуотатов", "результатов"), ("эффетивности", "эффективности"),
+         ("напрвления", "направления"), ("Медицинсое", "Медицинское"), ("Медицинские изделие", "Медицинское изделие"), ("единый поход", "единый подход"),
+         ("Обоснование гипотеза", "Обоснование гипотезы"), ("Р.03.2", "Р03.2"), ("Лыскин П.Л.", "Лыскин П.В.")]
+
+
+def fix_text(s):
+    for a, b in FIXES: s = s.replace(a, b)
+    s = re.sub(r"(?<=\S)\((?=[А-ЯЁ])", " (", s)          # space before "(" after initials
+    s = re.sub(r"(\d{4}) г(?![.\w])", r"\1 г.", s)       # "2027 г" -> "2027 г."
+    s = s.replace(" - ", " – ")
+    return s
+
+
 def clean(s):
     if s is None: return ""
-    s = str(s).replace("\xa0", " ").replace("\t", " ")
+    s = fix_text(str(s)).replace("\xa0", " ").replace("\t", " ")
     lines = [re.sub(r"[ ]{2,}", " ", l).strip() for l in s.split("\n")]
     return "\n".join(l for l in lines if l)
 
@@ -227,6 +240,43 @@ def plan(themes, widths, kind, min_font=11.0):
     return best[1], best[2]
 
 
+def title_slide(prs, na, nb):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    bg = s.background.fill; bg.solid(); bg.fore_color.rgb = rgb("FFFFFF")
+    def shp(kind, x, y, w, h, fillc=None, line=None, lw=1.0):
+        o = s.shapes.add_shape(kind, I(x), I(y), I(w), I(h))
+        if fillc: o.fill.solid(); o.fill.fore_color.rgb = rgb(fillc)
+        else: o.fill.background()
+        if line: o.line.color.rgb = rgb(line); o.line.width = Pt(lw)
+        else: o.line.fill.background()
+        st = o._element.find(qn("p:style"))
+        if st is not None: o._element.remove(st)
+        return o
+    # decorative rings on the right
+    for d, col in ((7.6, "E4EBF7"), (6.2, "D5DCEA"), (4.8, "C5D2EC")):
+        shp(MSO_SHAPE.OVAL, 10.3 - d / 2, 3.75 - d / 2, d, d, None, col, 1.25)
+    shp(MSO_SHAPE.OVAL, 8.95, 2.4, 2.7, 2.7, NAVY)
+    shp(MSO_SHAPE.OVAL, 9.35, 2.8, 1.9, 1.9, "FFFFFF")
+    shp(MSO_SHAPE.OVAL, 9.75, 3.2, 1.1, 1.1, NAVY)
+    shp(MSO_SHAPE.RECTANGLE, 0, 0, 0.35, 7.5, NAVY)
+    def text(x, y, w, h, runs, size, color, bold=False, italic=False, anchor=MSO_ANCHOR.TOP, spacing=None):
+        tb = s.shapes.add_textbox(I(x), I(y), I(w), I(h)); tf = tb.text_frame; tf.word_wrap = True
+        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0; tf.vertical_anchor = anchor
+        for i, line in enumerate(runs):
+            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            if spacing: p.line_spacing = spacing
+            r = p.add_run(); r.text = line; f = r.font; f.name = FONT; f.size = Pt(size); f.bold = bold; f.italic = italic; f.color.rgb = rgb(color)
+    text(1.0, 1.0, 6, 0.3, ["СВОДНАЯ ПРЕЗЕНТАЦИЯ"], 13, ACC, bold=True)
+    text(1.0, 1.55, 7.6, 2.4, ["Государственные", "задания"], 48, NAVY, bold=True, spacing=1.0)
+    shp(MSO_SHAPE.RECTANGLE, 1.0, 3.85, 2.6, 0.09, NAVY)
+    shp(MSO_SHAPE.RECTANGLE, 1.0, 3.88, 7.2, 0.025, HAIR)
+    text(1.0, 4.25, 7.4, 1.0, ["Тематики и темы научных исследований", "на периоды 2024–2026 и 2027–2029 гг."], 20, INK, spacing=1.15)
+    for i, (lab, n) in enumerate((("ГЗ 2024–2026 гг.", na), ("ГЗ 2027–2029 гг.", nb))):
+        x = 1.0 + i * 3.6
+        o = shp(MSO_SHAPE.ROUNDED_RECTANGLE, x, 5.75, 3.35, 0.7, PALE); o.adjustments[0] = 0.5
+        text(x + 0.25, 5.75, 3.0, 0.7, [f"{lab}  ·  {n} " + ("тем" if n % 10 not in (1, 2, 3, 4) or 11 <= n % 100 <= 14 else "темы" if n % 10 in (2, 3, 4) else "тема")], 14, NAVY, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+
+
 def main():
     prs = Presentation(); prs.slide_width, prs.slide_height = I(13.333), I(7.5)
     LIMIT = 5.0
@@ -234,7 +284,9 @@ def main():
     dataB = load("GZ_2027-2029.xlsx", 7, False)
     WA = [0.45, 2.3, 1.15, 1.95, 2.4, 1.1, 1.48, 1.3]
     WB = [0.45, 2.6, 1.15, 2.1, 2.85, 1.7, 1.28]
-    page = 0
+    SUBT = {"Тематики ГЗ на период 2024-2026 г": "Тематики ГЗ на период 2024–2026 гг.", "Темы ГЗ на период 2027-2029": "Темы ГЗ на период 2027–2029 гг."}
+    title_slide(prs, len(dataA[2]), len(dataB[2]))
+    page = 1
     for (title_src, headers, themes), widths, kind, main_title in ((dataA, WA, "A", "ГЗ 2024–2026 гг."), (dataB, WB, "B", "ГЗ 2027–2029 гг.")):
         part, fonts = plan(themes, widths, kind, MIN_FONT)
         print(main_title, "slides:", len(part), part, fonts)
@@ -242,7 +294,7 @@ def main():
             global BODY
             BODY = fs
             page += 1
-            s = slide_base(prs, main_title, title_src, i, len(part), page)
+            s = slide_base(prs, main_title, SUBT.get(title_src, title_src), i, len(part), page)
             build_table(s, headers, themes[a_:b_], widths, kind)
     prs.save("ГЗ_сводная_2024-2029.pptx"); print("saved")
 
