@@ -66,6 +66,34 @@ def pack(items, widths, size, limit=5.0):
     return slides
 
 
+def pack_groups(items, widths, size, limit=5.3):
+    """Keep every 'Направление' block whole on one slide."""
+    groups, g = [], []
+    for it in items:
+        if it[0] == "sec" and g: groups.append(g); g = []
+        g.append(it)
+    if g: groups.append(g)
+    def gh(gr): return sum(0.42 if x[0] == "sec" else row_h(x[1], widths, size) for x in gr)
+    if any(gh(gr) > limit for gr in groups): return None
+    slides, cur, h = [], [], 0
+    for gr in groups:
+        if cur and h + gh(gr) > limit: slides.append(cur); cur, h = [], 0
+        cur += gr; h += gh(gr)
+    if cur: slides.append(cur)
+    return slides
+
+
+def choose_groups(items, widths, target, lo=10.0, hi=13.0):
+    f, best = hi, None
+    while f >= lo:
+        s = pack_groups(items, widths, f)
+        if s is not None:
+            best = (f, s)
+            if len(s) <= target: return best
+        f -= 0.5
+    return best
+
+
 def choose(items, widths, target, lo=10.0, hi=13.0):
     best = None
     f = hi
@@ -154,7 +182,7 @@ def main(target_a, target_b, out):
     global BODY
     for head, sub, headers, widths, items, target in (("ИНИР 2024–2026 гг.", "Тематики ИНИР на период 2024–2026 гг.", hi_, WI, it_i, target_a),
                                                       ("НИР 2027–2029 гг.", "Темы НИР на период 2027–2029 гг. по направлениям", hn, WN, it_n, target_b)):
-        size, slides = choose(items, widths, target)
+        size, slides = (choose_groups if head.startswith('НИР') else choose)(items, widths, target)
         print(head, "slides:", len(slides), "font:", size, [len(s) for s in slides])
         for i, part in enumerate(slides, 1):
             BODY = size; page += 1
