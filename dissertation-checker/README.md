@@ -57,3 +57,10 @@
 - `checker/docx_io.py` — чтение Word и расстановка выделения и комментариев.
 - `checker/report.py` — HTML-отчёт.
 - Тесты: `python -m pytest tests`. Пример документа с ошибками: `python tests/make_sample.py`.
+
+## Версия без установки (в браузере)
+
+Папка `web/` — та же проверка, но она работает прямо на странице (Python в браузере через Pyodide), файл никуда не отправляется.
+После публикации на GitHub Pages страница открывается по адресу вида
+`https://<аккаунт>.github.io/Mixed-astigmatism-calculator/dissertation-checker/web/`.
+Если вы меняли код в `checker/`, пересоберите архив: `python web/build.py`.
