@@ -35,14 +35,14 @@
 <body>
 <main>
   <h1>Проверка диссертации</h1>
-  <p class="lead">Орфография, пунктуация и оформление текста. Загрузите файл Word (.docx) — получите копию с пометками и комментариями и отчёт.</p>
+  <p class="lead">Орфография, пунктуация и оформление текста. Загрузите файл Word (.docx) или PDF: для Word вы получите копию с цветными пометками и комментариями, для PDF — отчёт с закрашенным текстом.</p>
 
   <div class="card">
     <div id="drop" class="drop" tabindex="0">
-      <div><b>Перетащите файл .docx сюда</b> или нажмите, чтобы выбрать</div>
+      <div><b>Перетащите файл .docx или .pdf сюда</b> или нажмите, чтобы выбрать</div>
       <div class="note" id="fname">Файл не выбран</div>
     </div>
-    <input id="file" type="file" accept=".docx,.txt" hidden>
+    <input id="file" type="file" accept=".docx,.pdf,.txt" hidden>
     <div style="margin-top:14px">
       <label class="opt"><input type="checkbox" id="hl" checked> Выделять цветом</label>
       <label class="opt"><input type="checkbox" id="cm" checked> Добавлять комментарии Word</label>
