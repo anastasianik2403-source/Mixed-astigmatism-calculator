@@ -29,7 +29,7 @@ def run_gui():
     pad = {"padx": 14, "pady": 6}
 
     ttk.Label(root, text="Проверка орфографии и пунктуации", font=("Segoe UI", 16, "bold")).pack(anchor="w", **pad)
-    ttk.Label(root, text="Выберите файл диссертации в формате Word (.docx). Исходный файл не изменится: "
+    ttk.Label(root, text="Выберите файл диссертации: Word (.docx) или PDF. Исходный файл не изменится: "
                          "программа создаст рядом копию с пометками и отчёт.", wraplength=680).pack(anchor="w", **pad)
 
     row = ttk.Frame(root)
@@ -39,7 +39,7 @@ def run_gui():
 
     def choose():
         p = filedialog.askopenfilename(title="Файл диссертации",
-                                       filetypes=[("Документы Word", "*.docx"), ("Текст", "*.txt")])
+                                       filetypes=[("Документы Word и PDF", "*.docx *.pdf"), ("Текст", "*.txt")])
         if p:
             path_var.set(p)
 

@@ -1,3 +1,5 @@
 python-docx>=1.2.0
 pymorphy3>=2.0
 pymorphy3-dicts-ru>=2.4
+pdfminer.six>=20231228
+pypdf>=4.0

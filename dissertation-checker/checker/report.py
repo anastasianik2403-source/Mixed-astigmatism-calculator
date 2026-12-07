@@ -17,13 +17,42 @@ COLORS = {
 }
 
 
-def _context(text: str, start: int, end: int, width: int = 60) -> str:
+def _mark(text: str, start: int, end: int, category: str, title: str = "") -> str:
+    mid = html.escape(text[start:end]) or "&nbsp;"
+    t = f' title="{html.escape(title)}"' if title else ""
+    return f'<mark style="background:{COLORS.get(category, "#ffb703")}"{t}>{mid}</mark>'
+
+
+def _context(text: str, start: int, end: int, category: str = "spelling", width: int = 60) -> str:
     a = max(0, start - width)
     b = min(len(text), end + width)
     left = html.escape(text[a:start])
-    mid = html.escape(text[start:end]) or "&nbsp;"
     right = html.escape(text[end:b])
-    return f'{"…" if a else ""}{left}<mark>{mid}</mark>{right}{"…" if b < len(text) else ""}'
+    return f'{"…" if a else ""}{left}{_mark(text, start, end, category)}{right}{"…" if b < len(text) else ""}'
+
+
+def _marked_paragraph(text: str, issues) -> str:
+    """Абзац целиком, ошибки закрашены цветом своей категории."""
+    out, pos = [], 0
+    for it in sorted(issues, key=lambda i: (i.start, i.end)):
+        if it.start < pos:   # перекрытие: оставляем более раннюю пометку
+            continue
+        out.append(html.escape(text[pos:it.start]))
+        out.append(_mark(text, it.start, it.end, it.category, it.message))
+        pos = max(it.end, it.start)
+    out.append(html.escape(text[pos:]))
+    return "".join(out)
+
+
+def _full_text(paragraphs: List[Para], res: CheckResult) -> str:
+    by = res.by_paragraph()
+    parts = []
+    for idx, p in enumerate(paragraphs):
+        if not p.text.strip():
+            continue
+        cls = "h" if p.kind == "heading" else ""
+        parts.append(f'<p class="{cls}"><span class="n">{idx + 1}</span>{_marked_paragraph(p.text, by.get(idx, []))}</p>')
+    return "".join(parts)
 
 
 def build_report(file_name: str, paragraphs: List[Para], res: CheckResult) -> str:
@@ -46,7 +75,7 @@ def build_report(file_name: str, paragraphs: List[Para], res: CheckResult) -> st
             f'<td><span class="tag" style="background:{COLORS[it.category]}">{CATEGORY_LABELS[it.category]}</span>'
             f'<div class="sev">{SEVERITY_LABELS[it.severity]}</div></td>'
             f"<td>{it.para_idx + 1}</td>"
-            f"<td>{_context(text, it.start, it.end)}</td>"
+            f"<td>{_context(text, it.start, it.end, it.category)}</td>"
             f"<td>{html.escape(it.message)}</td>"
             f"<td><b>{sug}</b></td></tr>"
         )
@@ -78,7 +107,9 @@ h1{{font-size:26px;margin:0 0 4px}} h2{{margin-top:36px}}
 table{{border-collapse:collapse;width:100%;background:#fff;box-shadow:0 1px 3px #0002;font-size:14px}}
 th,td{{border-bottom:1px solid #dde4ee;padding:8px 10px;text-align:left;vertical-align:top}}
 th{{background:#e8eef7;position:sticky;top:0}}
-mark{{background:#ffb703;padding:0 2px;border-radius:3px}}
+mark{{padding:0 2px;border-radius:3px;color:#000}}
+.full p{{margin:0 0 10px;line-height:1.6;background:#fff;padding:8px 12px;border-radius:8px}}
+.full p.h{{font-weight:700}} .full .n{{color:#9aa7bd;font-size:11px;margin-right:8px}}
 .tag{{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}}
 .sev{{font-size:12px;color:#506080;margin-top:3px}}
 .filters{{margin:10px 0}} .filters label{{margin-right:14px;cursor:pointer}}
@@ -87,7 +118,7 @@ code{{background:#e8eef7;padding:1px 5px;border-radius:4px}}
 <h1>Отчёт о проверке</h1>
 <div class="sub">{html.escape(file_name)} · {now} · проверено абзацев: {res.paragraphs_checked} · замечаний: {total}</div>
 <div class="cards">{cards}</div>
-<p><b>Цвета в документе Word:</b>
+<p><b>Цвета выделения:</b>
 <span class="tag" style="background:{COLORS['spelling']}">жёлтый — орфография</span>
 <span class="tag" style="background:{COLORS['punctuation']}">бирюзовый — пунктуация</span>
 <span class="tag" style="background:{COLORS['typography']}">зелёный — оформление</span>
@@ -99,6 +130,9 @@ code{{background:#e8eef7;padding:1px 5px;border-radius:4px}}
 <table id="t"><tr><th>№</th><th>Тип</th><th>Абзац</th><th>Фрагмент</th><th>Что не так</th><th>Предложение</th></tr>
 {"".join(rows)}</table>
 {terms}
+<h2>Весь текст с пометками</h2>
+<p>Наведите курсор на закрашенное место, чтобы увидеть пояснение.</p>
+<div class="full">{_full_text(paragraphs, res)}</div>
 </main>
 <script>
 document.querySelectorAll('[data-f]').forEach(function(cb){{cb.addEventListener('change',function(){{

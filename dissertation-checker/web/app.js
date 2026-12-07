@@ -16,10 +16,10 @@ async function init(){
     pyodide = await loadPyodide();
     progress(25);
     log("Устанавливаю библиотеки…");
-    await pyodide.loadPackage(["micropip", "lxml", "typing-extensions"]);
+    await pyodide.loadPackage(["micropip", "lxml", "typing-extensions", "cryptography", "charset-normalizer"]);
     progress(45);
     const mp = pyodide.pyimport("micropip");
-    await mp.install(["python-docx", "pymorphy3", "pymorphy3-dicts-ru"]);
+    await mp.install(["python-docx", "pymorphy3", "pymorphy3-dicts-ru", "pdfminer.six"]);
     progress(80);
     log("Загружаю программу проверки…");
     const buf = await (await fetch("checker.zip", {cache: "no-cache"})).arrayBuffer();

@@ -53,10 +53,20 @@ def run_file(path: str, opts: RunOptions, log: Callable[[str], None] = print) ->
             paras = [Para(t) for t in f.read().split("\n")]
         log(f"Строк: {len(paras)}. Проверяю…")
         res = checker.check(paras)
+    elif ext == ".pdf":
+        from .pdf_io import ScannedPdfError, load_pdf
+        log("Читаю PDF…")
+        try:
+            paras = load_pdf(path)
+        except ScannedPdfError as e:
+            raise SystemExit(str(e))
+        log(f"Абзацев: {len(paras)}. Проверяю…")
+        res = checker.check(paras)
+        log("Для PDF пометки собираются в отчёте (раздел «Весь текст с пометками»), сам PDF не меняется.")
     elif ext == ".doc":
         raise SystemExit("Старый формат .doc не поддерживается. Откройте файл в Word и сохраните как .docx.")
     else:
-        raise SystemExit(f"Формат {ext or '(без расширения)'} не поддерживается. Используйте .docx или .txt.")
+        raise SystemExit(f"Формат {ext or '(без расширения)'} не поддерживается. Используйте .docx, .pdf или .txt.")
 
     report_path = f"{base}_отчёт.html"
     with open(report_path, "w", encoding="utf-8") as f:
