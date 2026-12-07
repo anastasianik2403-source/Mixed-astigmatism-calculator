@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка диссертации: орфография и пунктуация</title>
+<style>
+  :root{--navy:#14284b;--blue:#2c5aa0;--bg:#f4f6fa;--line:#d5dce8}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#1c2433}
+  main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:26px;color:var(--navy);margin:0 0 6px}
+  .lead{color:#44506a;margin:0 0 22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+  .drop{border:2px dashed #9db3d6;border-radius:12px;padding:30px 16px;text-align:center;cursor:pointer;background:#f9fbff}
+  .drop.over{background:#e8f0ff;border-color:var(--blue)}
+  .drop b{color:var(--navy)}
+  label.opt{display:block;margin:6px 0}
+  button{font:inherit;border:0;border-radius:10px;padding:12px 22px;background:var(--navy);color:#fff;cursor:pointer}
+  button:disabled{opacity:.45;cursor:default}
+  button.sec{background:#e6ecf7;color:var(--navy)}
+  textarea{width:100%;min-height:80px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
+  #log{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;background:#0f1a30;color:#cfe0ff;border-radius:10px;padding:12px;min-height:64px;max-height:240px;overflow:auto}
+  .res a{display:inline-block;margin:6px 10px 0 0;padding:11px 18px;border-radius:10px;background:var(--blue);color:#fff;text-decoration:none}
+  .res a.sec{background:#e6ecf7;color:var(--navy)}
+  table{border-collapse:collapse;margin:8px 0}
+  td{padding:3px 18px 3px 0}
+  .note{font-size:14px;color:#55627d}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--blue)}
+  .bar{height:8px;background:#e1e8f5;border-radius:6px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+</style>
+</head>
+<body>
+<main>
+  <h1>Проверка диссертации</h1>
+  <p class="lead">Орфография, пунктуация и оформление текста. Загрузите файл Word (.docx) — получите копию с пометками и комментариями и отчёт.</p>
+
+  <div class="card">
+    <div id="drop" class="drop" tabindex="0">
+      <div><b>Перетащите файл .docx сюда</b> или нажмите, чтобы выбрать</div>
+      <div class="note" id="fname">Файл не выбран</div>
+    </div>
+    <input id="file" type="file" accept=".docx,.txt" hidden>
+    <div style="margin-top:14px">
+      <label class="opt"><input type="checkbox" id="hl" checked> Выделять цветом</label>
+      <label class="opt"><input type="checkbox" id="cm" checked> Добавлять комментарии Word</label>
+      <label class="opt"><input type="checkbox" id="strict"> Строго: отмечать и часто повторяющиеся незнакомые слова (термины)</label>
+      <details>
+        <summary>Мои слова (термины, фамилии, которые не нужно считать ошибками)</summary>
+        <textarea id="words" placeholder="по одному слову в строке: например&#10;лентикула&#10;кератомилёз"></textarea>
+        <div class="note">Список сохраняется только в этом браузере.</div>
+      </details>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button id="run" disabled>Проверить</button>
+      <span class="note" id="state">Загружается проверяющий модуль…</span>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+
+  <div class="card"><div id="log">Журнал появится здесь.</div></div>
+
+  <div class="card res" id="result" hidden>
+    <b>Готово</b>
+    <table id="counts"></table>
+    <div id="links"></div>
+  </div>
+
+  <p class="note">Файл обрабатывается прямо в вашем браузере и никуда не отправляется. Первая загрузка занимает 1–2 минуты (скачиваются Python и словарь русского языка), потом страница открывается быстрее. Программа находит возможные ошибки; окончательное решение — за вами, а для научного текста стоит дополнительно вычитать его самой.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

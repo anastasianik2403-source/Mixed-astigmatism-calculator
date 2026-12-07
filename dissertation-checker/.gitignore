@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+tests/*_проверено.docx
+tests/*_отчёт.html
+.pytest_cache/
