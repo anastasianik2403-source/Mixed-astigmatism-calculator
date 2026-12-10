@@ -72,14 +72,14 @@ OPS = {
 <li><b>Гилан Ультра Комфорт</b> по 1–2 капли 3–5 р/д, 1 месяц ({STAR[1:-1].replace('Если ваша', 'если ваша')})</li></ol></div>
 <div class="card note"><h2>*При боли</h2><b>Накван</b> — 3 раза в день операции.</div>"""),
  "frk": dict(
-   title="ФРК", file="frk.html", email="refratsup84@bk.ru", short="Памятка после операции",
+   title="ФРК", file="frk.html", email="Vizus-info@yandex.ru", short="Памятка после операции",
    drops=f"""<div class="card"><h2>После операции ФРК</h2><ol>
 <li><b>Тобрекс</b> по 1–2 капли 3 р/д, 7 дней</li>
 <li><b>Диклоф</b> 3 р/д, 5 дней</li>
 <li><b>Систейн Ультра</b> по 1–2 капли 3–5 р/д, 1 месяц*</li></ol><p>{html.escape(STAR)}</p></div>
 <div class="card warn"><h2>После снятия МКЛ!!</h2><b>Офтан-Дексаметазон</b>: 3 р/д — 14 дней, затем 2 р/д — 14 дней.</div>"""),
  "irs": dict(
-   title="Имплантация ИРС", file="irs.html", email="refratsup84@bk.ru", short="Памятка после операции",
+   title="Имплантация ИРС", file="irs.html", email="Vizus-info@yandex.ru", short="Памятка после операции",
    drops=f"""<div class="card"><h2>После имплантации ИРС</h2><ol>
 <li><b>Флоксал</b> по 1–2 капли 3 р/д, 7 дней</li>
 <li><b>Офтан-Дексаметазон</b> 3 р/д — 14 дней, далее 2 р/д — 14 дней, далее 1 р/д — 7 дней</li>
