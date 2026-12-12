@@ -50,7 +50,7 @@ def page(title, sub, body, back=True, steps=False):
 <header><img alt="Dr.Kostenev" src="data:image/png;base64,{LOGO}"><h1>{title}</h1>{f'<div class="sub">{sub}</div>' if sub else ''}</header>
 {STEPS if steps else ''}{'<a class="back" href="./">← Все памятки</a>' if back else ''}
 {body}
-<footer>Подробнее о методах коррекции зрения и об оперирующем хирурге, профессоре, д.м.н. Костеневе С.В., — на сайте
+<footer>Подробнее о методах коррекции зрения и об оперирующем хирурге, профессоре, д.м.н. Костенёве С.В., — на сайте
 <a href="{SITE}">drkostenev.ru</a>.</footer></div></body></html>"""
 
 EMAIL = "Vizus-info@yandex.ru"
